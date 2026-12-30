@@ -7,6 +7,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -36,7 +37,6 @@ import org.apache.kafka.common.header.internals.RecordHeader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 class TicketEventListenerTest {
 
@@ -54,9 +54,9 @@ class TicketEventListenerTest {
         validatorFactory = Validation.buildDefaultValidatorFactory();
         Validator validator = validatorFactory.getValidator();
         ticketDocumentRepository = mock(TicketDocumentRepository.class);
-        createdHandler = Mockito.spy(new TicketCreatedEventHandler(ticketDocumentRepository));
-        assignedHandler = Mockito.spy(new TicketAssignedEventHandler(ticketDocumentRepository));
-        resolvedHandler = Mockito.spy(new TicketResolvedEventHandler(ticketDocumentRepository));
+        createdHandler = spy(new TicketCreatedEventHandler(ticketDocumentRepository));
+        assignedHandler = spy(new TicketAssignedEventHandler(ticketDocumentRepository));
+        resolvedHandler = spy(new TicketResolvedEventHandler(ticketDocumentRepository));
         listener =
                 new TicketEventListener(
                         objectMapper,
@@ -83,7 +83,7 @@ class TicketEventListenerTest {
                         TicketPriority.HIGH,
                         Instant.parse("2026-12-30T10:00:00Z"),
                         Instant.parse("2026-12-30T18:00:00Z"));
-        ConsumerRecord<String, String> record =
+        ConsumerRecord<String, String> consumerRecord =
                 buildRecord(EventTypes.TICKET_CREATED, objectMapper.writeValueAsString(event));
 
         doAnswer(
@@ -94,7 +94,7 @@ class TicketEventListenerTest {
                 .when(createdHandler)
                 .handle(event);
 
-        listener.onTicketEvent(record);
+        listener.onTicketEvent(consumerRecord);
 
         verify(createdHandler).handle(event);
         assertThat(TenantContext.getTenantId()).isNull();
@@ -147,12 +147,12 @@ class TicketEventListenerTest {
                         TicketPriority.LOW,
                         Instant.now(),
                         Instant.now());
-        ConsumerRecord<String, String> record =
+        ConsumerRecord<String, String> consumerRecord =
                 buildRecord(EventTypes.TICKET_CREATED, objectMapper.writeValueAsString(event));
 
         doThrow(new RuntimeException("ES unavailable")).when(createdHandler).handle(event);
 
-        assertThatThrownBy(() -> listener.onTicketEvent(record))
+        assertThatThrownBy(() -> listener.onTicketEvent(consumerRecord))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessage("ES unavailable");
 
@@ -161,9 +161,9 @@ class TicketEventListenerTest {
 
     @Test
     void shouldIgnoreUnsupportedEventType() throws JsonProcessingException {
-        ConsumerRecord<String, String> record = buildRecord("UnknownEvent", "{}");
+        ConsumerRecord<String, String> consumerRecord = buildRecord("UnknownEvent", "{}");
 
-        listener.onTicketEvent(record);
+        listener.onTicketEvent(consumerRecord);
 
         verify(createdHandler, never()).handle(any());
         verify(assignedHandler, never()).handle(any());
@@ -223,22 +223,23 @@ class TicketEventListenerTest {
                         TicketPriority.MEDIUM,
                         Instant.now(),
                         Instant.now());
-        ConsumerRecord<String, String> record =
+        ConsumerRecord<String, String> consumerRecord =
                 buildRecord(
                         EventTypes.TICKET_CREATED, objectMapper.writeValueAsString(invalidEvent));
 
-        assertThatThrownBy(() -> listener.onTicketEvent(record))
+        assertThatThrownBy(() -> listener.onTicketEvent(consumerRecord))
                 .isInstanceOf(ConstraintViolationException.class);
     }
 
     private ConsumerRecord<String, String> buildRecord(String eventType, String payload) {
-        ConsumerRecord<String, String> record =
+        ConsumerRecord<String, String> consumerRecord =
                 new ConsumerRecord<>("triage-desk.command.tickets", 0, 0L, "key", payload);
-        record.headers()
+        consumerRecord
+                .headers()
                 .add(
                         new RecordHeader(
                                 KafkaEventHeaders.EVENT_TYPE,
                                 eventType.getBytes(StandardCharsets.UTF_8)));
-        return record;
+        return consumerRecord;
     }
 }

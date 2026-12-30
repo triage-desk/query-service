@@ -43,9 +43,9 @@ public class TicketEventListener {
     }
 
     @KafkaListener(topics = "${app.query.tickets-topic}", groupId = "${spring.application.name}")
-    public void onTicketEvent(ConsumerRecord<String, String> record)
+    public void onTicketEvent(ConsumerRecord<String, String> consumerRecord)
             throws JsonProcessingException {
-        String eventType = requireEventType(record);
+        String eventType = requireEventType(consumerRecord);
         TicketEventHandler<?> handler = handlers.get(eventType);
 
         if (handler == null) {
@@ -53,12 +53,13 @@ public class TicketEventListener {
             return;
         }
 
-        dispatch(handler, record);
+        dispatch(handler, consumerRecord);
     }
 
-    private <T> void dispatch(TicketEventHandler<T> handler, ConsumerRecord<String, String> record)
+    private <T> void dispatch(
+            TicketEventHandler<T> handler, ConsumerRecord<String, String> consumerRecord)
             throws JsonProcessingException {
-        T event = deserializeAndValidate(record, handler.payloadType());
+        T event = deserializeAndValidate(consumerRecord, handler.payloadType());
         TenantContext.setTenantId(handler.tenantId(event));
         try {
             handler.handle(event);
@@ -67,9 +68,10 @@ public class TicketEventListener {
         }
     }
 
-    private <T> T deserializeAndValidate(ConsumerRecord<String, String> record, Class<T> type)
+    private <T> T deserializeAndValidate(
+            ConsumerRecord<String, String> consumerRecord, Class<T> type)
             throws JsonProcessingException {
-        String payload = record.value();
+        String payload = consumerRecord.value();
         if (payload == null || payload.isBlank()) {
             throw new IllegalArgumentException("Empty payload on ticket topic");
         }
@@ -81,8 +83,8 @@ public class TicketEventListener {
         return event;
     }
 
-    private String requireEventType(ConsumerRecord<String, String> record) {
-        String eventType = extractHeader(record, KafkaEventHeaders.EVENT_TYPE);
+    private String requireEventType(ConsumerRecord<String, String> consumerRecord) {
+        String eventType = extractHeader(consumerRecord, KafkaEventHeaders.EVENT_TYPE);
         if (eventType == null || eventType.isBlank()) {
             throw new IllegalArgumentException("Missing X-Event-Type header on tickets topic");
         }
@@ -90,8 +92,8 @@ public class TicketEventListener {
     }
 
     private @Nullable String extractHeader(
-            ConsumerRecord<String, String> record, String headerName) {
-        Header header = record.headers().lastHeader(headerName);
+            ConsumerRecord<String, String> consumerRecord, String headerName) {
+        Header header = consumerRecord.headers().lastHeader(headerName);
         if (header == null || header.value() == null) {
             return null;
         }
