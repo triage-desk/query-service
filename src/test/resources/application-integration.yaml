@@ -1,0 +1,8 @@
+spring:
+  kafka:
+    listener:
+      auto-startup: true
+
+app:
+  query:
+    tickets-index: triage-desk-tickets-it
