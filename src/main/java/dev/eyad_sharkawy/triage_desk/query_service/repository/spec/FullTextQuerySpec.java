@@ -14,10 +14,12 @@ public class FullTextQuerySpec implements TicketQuerySpec {
 
     @Override
     public void apply(BoolQuery.Builder bool, TicketSearchCriteria criteria, Instant now) {
-        if (criteria.query() == null || criteria.query().isBlank()) {
+        String rawQuery = criteria.query();
+        if (rawQuery == null || rawQuery.isBlank()) {
             return;
         }
 
-        bool.must(m -> m.multiMatch(mm -> mm.query(criteria.query().trim()).fields(SEARCH_FIELDS)));
+        String trimmedQuery = rawQuery.trim();
+        bool.must(m -> m.multiMatch(mm -> mm.query(trimmedQuery).fields(SEARCH_FIELDS)));
     }
 }

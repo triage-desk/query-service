@@ -114,9 +114,7 @@ public class TicketSearchRepository {
     private Map<String, Long> extractStringTermsBuckets(
             ElasticsearchAggregations aggregations, String aggregationName) {
         ElasticsearchAggregation agg = aggregations.get(aggregationName);
-        if (agg == null
-                || agg.aggregation() == null
-                || !agg.aggregation().getAggregate().isSterms()) {
+        if (agg == null || !agg.aggregation().getAggregate().isSterms()) {
             return Map.of();
         }
         StringTermsAggregate terms = agg.aggregation().getAggregate().sterms();
@@ -130,9 +128,7 @@ public class TicketSearchRepository {
     private long extractFilterDocCount(
             ElasticsearchAggregations aggregations, String aggregationName) {
         ElasticsearchAggregation agg = aggregations.get(aggregationName);
-        if (agg == null
-                || agg.aggregation() == null
-                || !agg.aggregation().getAggregate().isFilter()) {
+        if (agg == null || !agg.aggregation().getAggregate().isFilter()) {
             return 0L;
         }
         FilterAggregate filterAggregate = agg.aggregation().getAggregate().filter();
