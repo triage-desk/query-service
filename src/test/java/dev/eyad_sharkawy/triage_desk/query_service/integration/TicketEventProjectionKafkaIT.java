@@ -127,14 +127,16 @@ class TicketEventProjectionKafkaIT extends AbstractQueryIntegrationTest {
     private void sendEvent(UUID ticketId, UUID tenantId, String eventType, Object payload)
             throws Exception {
         String json = objectMapper.writeValueAsString(payload);
-        ProducerRecord<String, String> record =
+        ProducerRecord<String, String> producerRecord =
                 new ProducerRecord<>(ticketsTopic, ticketId.toString(), json);
-        record.headers()
+        producerRecord
+                .headers()
                 .add(KafkaEventHeaders.EVENT_TYPE, eventType.getBytes(StandardCharsets.UTF_8));
-        record.headers()
+        producerRecord
+                .headers()
                 .add(
                         KafkaEventHeaders.TENANT_ID,
                         tenantId.toString().getBytes(StandardCharsets.UTF_8));
-        kafkaTemplate.send(record).get();
+        kafkaTemplate.send(producerRecord).get();
     }
 }
