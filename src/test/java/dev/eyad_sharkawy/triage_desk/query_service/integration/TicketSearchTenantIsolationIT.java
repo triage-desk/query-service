@@ -19,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.SearchHit;
 import org.springframework.data.elasticsearch.core.SearchHits;
@@ -132,5 +133,30 @@ class TicketSearchTenantIsolationIT extends AbstractQueryIntegrationTest {
         assertThat(summary.slaBreachCount()).isEqualTo(1);
         assertThat(summary.byStatus()).containsEntry("OPEN", 1L).containsEntry("ASSIGNED", 1L);
         assertThat(summary.byPriority()).containsEntry("URGENT", 1L).containsEntry("HIGH", 1L);
+
+        // 5. Sorting on @MultiField subject.keyword (ASC and DESC)
+        TicketSearchCriteria allCriteria =
+                new TicketSearchCriteria(null, Set.of(), Set.of(), null, null, null);
+        SearchHits<TicketDocument> ascHits =
+                ticketSearchRepository.search(
+                        tenantA,
+                        allCriteria,
+                        PageRequest.of(0, 10, Sort.by(Sort.Direction.ASC, "subject.keyword")),
+                        now);
+        assertThat(ascHits.getSearchHits())
+                .extracting(SearchHit::getContent)
+                .extracting(TicketDocument::getSubject)
+                .containsExactly("Billing invoice failure", "Login SSO redirect loop");
+
+        SearchHits<TicketDocument> descHits =
+                ticketSearchRepository.search(
+                        tenantA,
+                        allCriteria,
+                        PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "subject.keyword")),
+                        now);
+        assertThat(descHits.getSearchHits())
+                .extracting(SearchHit::getContent)
+                .extracting(TicketDocument::getSubject)
+                .containsExactly("Login SSO redirect loop", "Billing invoice failure");
     }
 }
