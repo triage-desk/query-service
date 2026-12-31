@@ -9,6 +9,10 @@ import dev.eyad_sharkawy.triage_desk.query_service.application.handler.TicketRes
 import dev.eyad_sharkawy.triage_desk.query_service.application.service.TicketQueryService;
 import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.config.QueryProperties;
 import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.kafka.TicketEventListener;
+import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.security.SecurityConfig;
+import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.security.TenantResolutionFilter;
+import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.web.GlobalExceptionHandler;
+import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.web.TicketQueryController;
 import dev.eyad_sharkawy.triage_desk.query_service.repository.TicketDocumentRepository;
 import dev.eyad_sharkawy.triage_desk.query_service.repository.TicketSearchRepository;
 import io.micrometer.observation.ObservationPredicate;
@@ -48,6 +52,10 @@ class QueryServiceApplicationTests {
         assertThat(applicationContext.getBean(TicketResolvedEventHandler.class)).isNotNull();
         assertThat(applicationContext.getBean(TicketSearchRepository.class)).isNotNull();
         assertThat(applicationContext.getBean(TicketQueryService.class)).isNotNull();
+        assertThat(applicationContext.getBean(TicketQueryController.class)).isNotNull();
+        assertThat(applicationContext.getBean(TenantResolutionFilter.class)).isNotNull();
+        assertThat(applicationContext.getBean(SecurityConfig.class)).isNotNull();
+        assertThat(applicationContext.getBean(GlobalExceptionHandler.class)).isNotNull();
         assertThat(
                         applicationContext.getBean(
                                 "noActuatorObservationPredicate", ObservationPredicate.class))
