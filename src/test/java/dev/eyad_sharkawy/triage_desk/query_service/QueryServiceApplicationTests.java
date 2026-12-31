@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.eyad_sharkawy.triage_desk.query_service.application.handler.TicketAssignedEventHandler;
 import dev.eyad_sharkawy.triage_desk.query_service.application.handler.TicketCreatedEventHandler;
 import dev.eyad_sharkawy.triage_desk.query_service.application.handler.TicketResolvedEventHandler;
+import dev.eyad_sharkawy.triage_desk.query_service.application.service.TicketQueryService;
 import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.config.QueryProperties;
 import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.kafka.TicketEventListener;
 import dev.eyad_sharkawy.triage_desk.query_service.repository.TicketDocumentRepository;
@@ -46,6 +47,7 @@ class QueryServiceApplicationTests {
         assertThat(applicationContext.getBean(TicketAssignedEventHandler.class)).isNotNull();
         assertThat(applicationContext.getBean(TicketResolvedEventHandler.class)).isNotNull();
         assertThat(applicationContext.getBean(TicketSearchRepository.class)).isNotNull();
+        assertThat(applicationContext.getBean(TicketQueryService.class)).isNotNull();
         assertThat(
                         applicationContext.getBean(
                                 "noActuatorObservationPredicate", ObservationPredicate.class))
