@@ -91,8 +91,7 @@ class TicketQueryControllerTest {
                         agentId,
                         false,
                         false);
-        verify(ticketQueryService)
-                .searchTickets(eq(expectedCriteria), eq(0), eq(20), eq("subject"), eq("asc"));
+        verify(ticketQueryService).searchTickets(expectedCriteria, 0, 20, "subject", "asc");
     }
 
     @Test
