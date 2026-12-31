@@ -9,6 +9,7 @@ import dev.eyad_sharkawy.triage_desk.query_service.application.handler.TicketRes
 import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.config.QueryProperties;
 import dev.eyad_sharkawy.triage_desk.query_service.infrastructure.kafka.TicketEventListener;
 import dev.eyad_sharkawy.triage_desk.query_service.repository.TicketDocumentRepository;
+import dev.eyad_sharkawy.triage_desk.query_service.repository.TicketSearchRepository;
 import io.micrometer.observation.ObservationPredicate;
 import java.time.Clock;
 import org.junit.jupiter.api.DisplayName;
@@ -44,6 +45,7 @@ class QueryServiceApplicationTests {
         assertThat(applicationContext.getBean(TicketCreatedEventHandler.class)).isNotNull();
         assertThat(applicationContext.getBean(TicketAssignedEventHandler.class)).isNotNull();
         assertThat(applicationContext.getBean(TicketResolvedEventHandler.class)).isNotNull();
+        assertThat(applicationContext.getBean(TicketSearchRepository.class)).isNotNull();
         assertThat(
                         applicationContext.getBean(
                                 "noActuatorObservationPredicate", ObservationPredicate.class))
